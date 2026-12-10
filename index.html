@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDB-K3-INDO: tebak kata baku bareng Bu Rina</title>
+<meta name="description" content="PDB-K3-INDO: game tebak kata baku bahasa Indonesia bareng Bu Rina, burung hantu sarjana. Pilih penulisan yang benar menurut KBBI.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DDF1FF; --ink:#12203A; --muted:#4F6482; --card:#FFFFFF;
+  --line:#B7CBE3; --yellow:#FFD23F; --ok:#12805C; --bad:#C2255C;
+  --okbg:#D9F5E8; --badbg:#FFE0EB; --navy:#1E2F5C; --orange:#FF8A3D;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;justify-content:center;padding:20px 16px 48px;
+  background-image:radial-gradient(circle at 1px 1px,#B7D6EE 1.5px,transparent 0);background-size:26px 26px;
+}
+main{width:100%;max-width:520px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.screen[hidden]{display:none}
+
+/* mascot */
+.mrow{display:flex;align-items:center;gap:12px}
+.mascot{flex:none;width:92px}
+.mascot.big{width:150px}
+.mascot svg{display:block;width:100%;height:auto;overflow:visible}
+.bubble{
+  position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:12px 16px;font-size:17px;font-weight:600;line-height:1.3;box-shadow:0 4px 0 var(--ink);
+}
+.bubble::before{
+  content:"";position:absolute;left:-11px;top:50%;margin-top:-8px;width:16px;height:16px;
+  background:#fff;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg);
+}
+.bubble.pop{animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:.3}to{transform:scale(1);opacity:1}}
+
+.mascot .eyeHappy,.mascot .brows,.mascot .tear,.mascot .blush{display:none}
+.mascot[data-mood="happy"] .eyeOpen,.mascot[data-mood="happy"] .brows{display:none}
+.mascot[data-mood="happy"] .eyeHappy,.mascot[data-mood="happy"] .blush{display:block}
+.mascot[data-mood="sad"] .brows,.mascot[data-mood="sad"] .tear{display:block}
+.mascot .eyeOpen{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.mascot .wing{transform-box:fill-box;transform-origin:50% 12%;transition:transform .25s}
+.mascot[data-mood="happy"] .wl{transform:rotate(38deg)}
+.mascot[data-mood="happy"] .wr{transform:rotate(-38deg)}
+.mascot[data-mood="sad"] .wl{transform:rotate(-8deg)}
+.mascot[data-mood="sad"] .wr{transform:rotate(8deg)}
+.mascot .anim{transform-box:fill-box;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite}
+.mascot[data-mood="happy"] .anim{animation:jump .7s ease-out,bob 2.6s ease-in-out .7s infinite}
+.mascot[data-mood="sad"] .anim{animation:shake .5s ease-out,bob 3.4s ease-in-out .5s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes jump{0%{transform:scale(1.08,.9)}30%{transform:translateY(-22px) scale(.95,1.06)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+.mascot .tear{animation:drip 1.6s ease-in infinite}
+@keyframes drip{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+
+.tag{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:16px;line-height:1.25;transform:rotate(-2deg);margin-top:4px}
+.tag span{display:block;font-weight:600;font-size:14px;color:var(--muted)}
+/* start */
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:3vh}
+.title{font-size:clamp(38px,12vw,62px);font-weight:800;line-height:.95;letter-spacing:-.03em;margin-top:18px;transform:rotate(-2deg);transform-origin:left}
+.lead{margin:18px 0 26px;font-size:18px;line-height:1.5;color:var(--muted);max-width:34ch}
+.btn{
+  display:inline-block;background:var(--ink);color:#fff;border:0;border-radius:16px;
+  padding:16px 28px;font-size:19px;font-weight:800;box-shadow:0 5px 0 #000;transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.best{margin-top:22px;color:var(--muted);font-size:15px;min-height:1.2em}
+
+/* game */
+.top{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--muted);font-weight:600;margin-top:14px}
+.bar{height:12px;background:#fff;border:2px solid var(--ink);border-radius:99px;margin:8px 0 22px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yellow);border-right:2px solid var(--ink);transition:width .3s}
+.q{font-size:22px;font-weight:800;margin:20px 0 14px}
+.opts{display:grid;gap:14px}
+.opt{
+  position:relative;background:var(--card);border:3px solid var(--ink);border-radius:20px;
+  padding:24px 20px;font-size:clamp(28px,8vw,38px);font-weight:800;letter-spacing:-.01em;text-align:left;
+  box-shadow:0 6px 0 var(--ink);transition:transform .08s,box-shadow .08s,background .15s;overflow:hidden;
+}
+.opt:not(:disabled):hover{background:#FFF8D6}
+.opt:not(:disabled):active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.opt:disabled{cursor:default;box-shadow:0 2px 0 var(--ink);transform:translateY(4px)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);box-shadow:0 2px 0 var(--bad);text-decoration:line-through;text-decoration-thickness:3px}
+.stamp{
+  position:absolute;right:14px;top:50%;margin-top:-18px;background:var(--yellow);color:var(--ink);
+  font-size:16px;font-weight:800;letter-spacing:.04em;padding:6px 12px;border:3px solid var(--ink);border-radius:8px;
+  transform:rotate(-8deg);animation:stamp .28s cubic-bezier(.2,1.6,.4,1) both;text-decoration:none;
+}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.4);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.fb{margin-top:22px;min-height:120px}
+.fb p{font-size:17px;line-height:1.5}
+.fb b{font-weight:800}
+.fb .verdict{font-size:20px;font-weight:800;margin-bottom:6px}
+.fb .verdict.ok{color:var(--ok)} .fb .verdict.bad{color:var(--bad)}
+.fb .btn{margin-top:16px}
+
+/* end */
+.score{font-size:clamp(76px,24vw,120px);font-weight:800;line-height:1;letter-spacing:-.04em;margin:18px 0 20px}
+.score small{font-size:.4em;color:var(--muted);font-weight:600}
+.review{margin:8px 0 28px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:6px 18px 10px}
+.review h2{font-size:18px;margin:12px 0 2px}
+.review li{list-style:none;padding:12px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.review li:last-child{border-bottom:0}
+.review li b{color:var(--ok)} .review li s{color:var(--bad)}
+.review li span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.perfect{font-size:18px;color:var(--muted);margin:8px 0 28px}
+
+/* confetti */
+.conf{position:fixed;top:-14px;width:10px;height:14px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .conf{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section id="start" class="screen">
+  <div class="hero">
+    <p class="tag">Kelompok 3<span>PDB Bahasa Indonesia 2026</span></p>
+    <div class="mrow">
+      <div class="mascot big" id="mStart"></div>
+      <p class="bubble" id="bStart">Hoo! Berani adu kosakata sama aku?</p>
+    </div>
+    <h1 class="title">PDB-K3-INDO</h1>
+  </div>
+  <p class="lead">Dua penulisan, satu yang benar menurut KBBI. Bu Rina yang jadi jurinya.</p>
+  <button class="btn" id="btnStart">Mulai main</button>
+  <p class="best" id="best"></p>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="mrow"><div class="mascot" id="mGame"></div><p class="bubble" id="bGame"></p></div>
+  <div class="top"><span id="round">Soal 1 dari 10</span><span id="streak"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="q">Mana penulisan yang baku?</p>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+</section>
+
+<section id="end" class="screen" hidden>
+  <div class="mrow"><div class="mascot big" id="mEnd"></div><p class="bubble" id="bEnd"></p></div>
+  <div class="score"><span id="scoreNum">0</span><small>/10</small></div>
+  <div id="reviewBox"></div>
+  <button class="btn" id="btnAgain">Main lagi</button>
+</section>
+
+</main>
+
+<script>
+// [baku, tidak baku, penjelasan]
+const WORDS = [
+  ["apotek","apotik","Serapan dari bahasa Belanda apotheek, jadi ditulis apotek."],
+  ["risiko","resiko","Serapan dari risico (Belanda), ditulis risiko."],
+  ["analisis","analisa","Bentuk bakunya analisis, sama seperti kritis dan sintesis."],
+  ["praktik","praktek","Serapan dari practijk, ditulis praktik."],
+  ["kualitas","kwalitas","Serapan kata quality yang bakunya kualitas."],
+  ["nasihat","nasehat","Berasal dari bahasa Arab nashihah, ditulis nasihat."],
+  ["silakan","silahkan","Dari kata sila + -kan, bukan sila + hkan. Jadi silakan."],
+  ["izin","ijin","Dari bahasa Arab idzn, bakunya izin."],
+  ["jadwal","jadual","Menurut KBBI, bentuk baku adalah jadwal."],
+  ["hakikat","hakekat","Dari Arab haqiqah, bakunya hakikat."],
+  ["sistem","sistim","Serapan dari system, bakunya sistem."],
+  ["objek","obyek","Objektif dan objek ditulis dengan huruf j-e-k, bukan b-y-e-k."],
+  ["aktivitas","aktifitas","Dari activity, bentuk bakunya pakai v: aktivitas."],
+  ["produktivitas","produktifitas","Pakai v juga: produktivitas, kreativitas, efektivitas."],
+  ["frekuensi","frekwensi","Dari frequency, bakunya frekuensi."],
+  ["kuitansi","kwitansi","Ditulis kuitansi menurut KBBI."],
+  ["standar","standard","Huruf d di akhir tidak dipakai: standar."],
+  ["teknik","tehnik","Serapan technic, ditulis teknik."],
+  ["ubah","rubah","Rubah itu nama hewan (fox). Untuk berganti, pakai ubah atau mengubah."],
+  ["sepak bola","sepakbola","Ditulis terpisah: sepak bola."],
+  ["antre","antri","Bentuk baku KBBI adalah antre."],
+  ["atlet","atlit","Serapan dari athlete, bakunya atlet."],
+  ["andal","handal","Tidak ada huruf h di depan: andal, mengandalkan."],
+  ["imbau","himbau","Bakunya imbau, mengimbau, imbauan."],
+  ["embus","hembus","Bakunya embus (embusan angin)."],
+  ["kaidah","kaedah","Dari Arab qa'idah, bakunya kaidah."],
+  ["lembap","lembab","Menurut KBBI, bentuk baku adalah lembap."],
+  ["paham","faham","Bakunya paham, memahami, pemahaman."],
+  ["pikir","fikir","Bakunya pikir, berpikir, pemikiran."],
+  ["sekadar","sekedar","Bakunya sekadar."],
+  ["terima kasih","terimakasih","Ditulis terpisah: terima kasih."],
+  ["ijazah","ijasah","Dari Arab ijazah, ditulis dengan z."],
+  ["jenazah","jenasah","Dari Arab janazah, ditulis dengan z."],
+  ["azan","adzan","Bakunya azan. KBBI tidak memakai dz."],
+  ["salat","sholat","Bakunya salat, bukan shalat atau sholat."],
+  ["zaman","jaman","Bakunya zaman, dengan huruf z."],
+  ["telepon","telpon","Bakunya telepon."],
+  ["bus","bis","Bentuk baku adalah bus."],
+  ["ekstrem","ekstrim","Bakunya ekstrem."],
+  ["metode","metoda","Bakunya metode."],
+  ["Jumat","Jum'at","Tanpa tanda apostrof: Jumat."],
+  ["memengaruhi","mempengaruhi","Huruf p di awal kata dasar luluh: pengaruh jadi memengaruhi."],
+  ["napas","nafas","Bakunya napas, bernapas."],
+  ["teoretis","teoritis","Bakunya teoretis (seperti realistis, praktis)."],
+  ["detail","detil","Bentuk baku adalah detail."],
+  ["hipotesis","hipotesa","Seperti analisis, bakunya berakhiran -sis: hipotesis."],
+  ["sinkron","singkron","Bakunya sinkron, sinkronisasi."],
+  ["koordinasi","kordinasi","Bakunya koordinasi, dengan huruf o dua kali."],
+  ["persen","prosen","Bakunya persen."],
+  ["cabai","cabe","Bakunya cabai."],
+  ["kreativitas","kreatifitas","Pakai v: kreativitas, seperti aktivitas dan produktivitas."],
+  ["efektivitas","efektifitas","Dari effectivity, bakunya efektivitas dengan v."],
+  ["subjek","subyek","Ditulis subjek, sepasang dengan objek."],
+  ["proyek","projek","Bakunya proyek."],
+  ["konsekuen","konsekwen","Qu atau kw diserap jadi ku: konsekuen, kuota, kualifikasi."],
+  ["kuota","quota","Serapan dari quota, bakunya kuota."],
+  ["kualifikasi","kwalifikasi","Bakunya kualifikasi."],
+  ["kuantitas","kwantitas","Bakunya kuantitas."],
+  ["mengubah","merubah","Kata dasarnya ubah, jadi mengubah. Rubah itu nama hewan."],
+  ["hafal","hapal","Dari Arab hafizha, bakunya hafal, menghafal, hafalan."],
+  ["rezeki","rejeki","Dari Arab rizq, ditulis dengan z: rezeki."],
+  ["nazar","nadzar","Bakunya nazar."],
+  ["akhlak","akhlaq","Bakunya akhlak, dengan k di akhir."],
+  ["wudu","wudhu","Bakunya wudu."],
+  ["zikir","dzikir","Bakunya zikir."],
+  ["takwa","taqwa","Bakunya takwa."],
+  ["hadis","hadits","Bakunya hadis."],
+  ["asas","azas","Bakunya asas, seperti dalam asas praduga tak bersalah."],
+  ["kompleks","komplek","Bakunya kompleks, dengan s di akhir."],
+  ["konkret","kongkrit","Bakunya konkret."],
+  ["mengonsumsi","mengkonsumsi","Huruf k di awal konsumsi luluh: mengonsumsi."],
+  ["ekspor","eksport","Bakunya ekspor."],
+  ["impor","import","Bakunya impor."],
+  ["paspor","pasport","Bakunya paspor."],
+  ["diagnosis","diagnosa","Seperti analisis, bakunya diagnosis."],
+  ["prognosis","prognosa","Bakunya prognosis."],
+  ["sintesis","sintesa","Bakunya sintesis."],
+  ["dolar","dollar","Bakunya dolar, dengan satu l."],
+  ["kalender","kalendar","Bakunya kalender."],
+  ["orisinal","orisinil","Bakunya orisinal."],
+  ["karier","karir","Bakunya karier."],
+  ["Ramadan","Ramadhan","Bakunya Ramadan."],
+  ["insaf","insyaf","Bakunya insaf."],
+  ["khawatir","kuatir","Dari Arab khawatir, bakunya khawatir."],
+  ["tenteram","tentram","Bakunya tenteram, ketenteraman."],
+  ["kuis","kuiz","Dari quiz, bakunya kuis."],
+  ["rapor","raport","Bakunya rapor."],
+  ["konferensi","konperensi","Bakunya konferensi."],
+  ["provinsi","propinsi","Bakunya provinsi."],
+  ["istri","isteri","Bakunya istri."],
+  ["peduli","perduli","Bakunya peduli, kepedulian."],
+  ["surga","sorga","Bakunya surga."],
+  ["tanggung jawab","tanggungjawab","Ditulis terpisah: tanggung jawab."],
+  ["kerja sama","kerjasama","Ditulis terpisah: kerja sama."],
+  ["manajemen","managemen","Bakunya manajemen, manajer."],
+  ["survei","survey","Bakunya survei."],
+  ["terampil","trampil","Bakunya terampil, keterampilan."],
+  ["telanjur","terlanjur","Bakunya telanjur."],
+  ["ateis","atheis","Bakunya ateis."],
+  ["khusus","kusus","Bakunya khusus, dengan kh di depan."]
+];
+
+const SAY = {
+  think:["Hmm, yang mana ya?","Hoo… pilih hati-hati!","Aku sudah tahu jawabannya, tapi kamu dulu.","Jangan tebak asal, ya!","Pakai feeling sarjana!"],
+  yes:["Betul! Hoo-ray!","Mantap, itu baru baku!","Cocok jadi juri KBBI!","Yes! Aku bangga.","Telinga bahasamu tajam!"],
+  no:["Yah, hampir!","Tenang, kata ini memang licin.","Hoo… catat ya, yang baku ada di bawah.","Salah itu bagian dari belajar."],
+  s3:"Tiga beruntun! Mulai panas nih!",
+  s5:"Lima beruntun! Kamu kamus berjalan!"
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+const MASCOT_SVG = `
+<svg viewBox="0 0 120 130" aria-hidden="true">
+ <g class="anim">
+  <ellipse cx="46" cy="116" rx="11" ry="5" fill="#FF8A3D" stroke="#12203A" stroke-width="3"/>
+  <ellipse cx="74" cy="116" rx="11" ry="5" fill="#FF8A3D" stroke="#12203A" stroke-width="3"/>
+  <g class="wing wl"><ellipse cx="21" cy="80" rx="11" ry="23" transform="rotate(10 21 80)" fill="#F2B705" stroke="#12203A" stroke-width="3.5"/></g>
+  <g class="wing wr"><ellipse cx="99" cy="80" rx="11" ry="23" transform="rotate(-10 99 80)" fill="#F2B705" stroke="#12203A" stroke-width="3.5"/></g>
+  <ellipse cx="60" cy="76" rx="38" ry="40" fill="#FFD23F" stroke="#12203A" stroke-width="3.5"/>
+  <ellipse cx="60" cy="96" rx="22" ry="19" fill="#FFF3B8"/>
+  <path d="M48 92q4 4 8 0M64 92q4 4 8 0M56 102q4 4 8 0" stroke="#F2B705" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g class="eyeOpen">
+   <circle cx="44" cy="68" r="14" fill="#fff" stroke="#12203A" stroke-width="3"/>
+   <circle cx="76" cy="68" r="14" fill="#fff" stroke="#12203A" stroke-width="3"/>
+   <circle cx="46" cy="69" r="6" fill="#12203A"/><circle cx="74" cy="69" r="6" fill="#12203A"/>
+   <circle cx="48" cy="67" r="2" fill="#fff"/><circle cx="76" cy="67" r="2" fill="#fff"/>
+  </g>
+  <g class="eyeHappy" fill="none" stroke="#12203A" stroke-width="4.5" stroke-linecap="round">
+   <path d="M31 72q13-18 26 0"/><path d="M63 72q13-18 26 0"/>
+  </g>
+  <g class="blush" fill="#FF7A9C" opacity=".65"><circle cx="30" cy="84" r="6"/><circle cx="90" cy="84" r="6"/></g>
+  <g class="brows" stroke="#12203A" stroke-width="4" stroke-linecap="round"><path d="M31 57L54 51"/><path d="M66 51L89 57"/></g>
+  <path class="tear" d="M36 82q-5 8 0 11q5-3 0-11z" fill="#4CC9F0" stroke="#12203A" stroke-width="1.5"/>
+  <path d="M53 78L67 78L60 90Z" fill="#FF8A3D" stroke="#12203A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 38v12q20 11 40 0V38z" fill="#1E2F5C" stroke="#12203A" stroke-width="3"/>
+  <path d="M60 10L104 27L60 44L16 27Z" fill="#1E2F5C" stroke="#12203A" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M100 28v18" stroke="#FFD23F" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="49" r="4" fill="#FFD23F" stroke="#12203A" stroke-width="2"/>
+ </g>
+</svg>`;
+
+const $ = id => document.getElementById(id);
+const screens = {start:$("start"), game:$("game"), end:$("end")};
+document.querySelectorAll(".mascot").forEach(m => { m.innerHTML = MASCOT_SVG; m.dataset.mood = "idle"; });
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function say(m, b, mood, text){
+  m = $(m); b = $(b);
+  m.removeAttribute("data-mood"); void m.offsetWidth; m.dataset.mood = mood;
+  b.textContent = text; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+}
+function confetti(n){
+  if(reduce) return;
+  const cols = ["#FFD23F","#FF8A3D","#4CC9F0","#C2255C","#12805C","#1E2F5C"];
+  for(let i=0;i<n;i++){
+    const c = document.createElement("i");
+    c.className = "conf";
+    c.style.left = Math.random()*100 + "vw";
+    c.style.background = cols[i%cols.length];
+    c.style.animationDuration = (1.6 + Math.random()*1.4) + "s";
+    c.style.animationDelay = (Math.random()*.4) + "s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3600);
+  }
+}
+
+const ROUNDS = 10;
+let deck, idx, score, streak, wrong;
+
+function show(name){ for(const k in screens) screens[k].hidden = k !== name; window.scrollTo(0,0); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function getBest(){ try{return +localStorage.getItem("baku-best")||0}catch(e){return 0} }
+function setBest(v){ try{localStorage.setItem("baku-best",v)}catch(e){} }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function showStart(){
+  const b = getBest();
+  $("best").textContent = b ? "Skor terbaikmu: " + b + " dari " + ROUNDS : "";
+  show("start");
+}
+
+function start(){
+  deck = shuffle(WORDS).slice(0, ROUNDS);
+  idx = 0; score = 0; streak = 0; wrong = [];
+  show("game");
+  renderQ();
+}
+
+function renderQ(){
+  const [baku, salah] = deck[idx];
+  $("round").textContent = "Soal " + (idx+1) + " dari " + ROUNDS;
+  $("prog").style.width = (idx/ROUNDS*100) + "%";
+  $("streak").textContent = streak >= 2 ? streak + " benar beruntun" : "";
+  $("fb").innerHTML = "";
+  say("mGame","bGame","idle", idx===0 ? "Siap? Pilih yang baku!" : pick(SAY.think));
+  $("opts").innerHTML = "";
+  shuffle([{t:baku,ok:true},{t:salah,ok:false}]).forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button"; b.textContent = o.t; b.dataset.ok = o.ok ? "1" : "0";
+    b.addEventListener("click", ()=>answer(b));
+    $("opts").appendChild(b);
+  });
+}
+
+function answer(btn){
+  const [baku, salah, why] = deck[idx];
+  const correct = btn.dataset.ok === "1";
+  document.querySelectorAll(".opt").forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.ok === "1"){
+      b.classList.add("ok");
+      const s = document.createElement("span"); s.className = "stamp"; s.textContent = "BAKU"; b.appendChild(s);
+    } else if(b === btn){ b.classList.add("bad"); }
+  });
+  if(correct){ score++; streak++; } else { streak = 0; wrong.push(deck[idx]); }
+  $("streak").textContent = streak >= 2 ? streak + " benar beruntun" : "";
+  $("prog").style.width = ((idx+1)/ROUNDS*100) + "%";
+  if(correct){
+    const txt = streak===3 ? SAY.s3 : streak===5 ? SAY.s5 : pick(SAY.yes);
+    say("mGame","bGame","happy", txt);
+    if(streak===5) confetti(40);
+  } else {
+    say("mGame","bGame","sad", pick(SAY.no));
+  }
+  const last = idx === ROUNDS-1;
+  $("fb").innerHTML =
+    '<p class="verdict ' + (correct?"ok":"bad") + '">' + (correct ? "Betul." : "Belum tepat.") + '</p>' +
+    '<p>' + (correct ? "" : "Yang baku: <b>" + esc(baku) + "</b>. ") + esc(why) + '</p>' +
+    '<button class="btn" id="btnNext" type="button">' + (last ? "Lihat skor" : "Soal berikutnya") + '</button>';
+  $("btnNext").addEventListener("click", ()=>{ last ? finish() : (idx++, renderQ()); });
+  $("btnNext").focus({preventScroll:true});
+}
+
+function finish(){
+  const best = getBest();
+  const newBest = score > best;
+  if(newBest) setBest(score);
+  $("scoreNum").textContent = score;
+  const [mood, txt] = score===10 ? ["happy","Sempurna! Kamu resmi jadi juri KBBI."]
+    : score>=8 ? ["happy","Mantap, kosakatamu rapi!"]
+    : score>=5 ? ["idle","Lumayan! Tinggal diasah sedikit lagi."]
+    : ["sad","Tenang, banyak yang salah kaprah. Coba lagi, yuk."];
+  show("end");
+  say("mEnd","bEnd",mood, txt + (newBest && best>0 ? " Skor terbaik baru!" : ""));
+  if(score>=8) confetti(60);
+  $("reviewBox").innerHTML = wrong.length
+    ? '<div class="review"><h2>Catatan dari Bu Rina</h2><ul>' +
+      wrong.map(([b,s,w])=>'<li><b>' + esc(b) + '</b>, bukan <s>' + esc(s) + '</s><span>' + esc(w) + '</span></li>').join("") +
+      '</ul></div>'
+    : '<p class="perfect">Tidak ada yang salah, jadi tidak ada catatan.</p>';
+}
+
+$("btnStart").addEventListener("click", start);
+$("btnAgain").addEventListener("click", start);
+showStart();
+</script>
+</body>
+</html>
